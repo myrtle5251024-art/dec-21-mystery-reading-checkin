@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Case of the Missing Owl Costume — 高中英文推理閱讀互動測驗</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            },
+            parchment: {
+              50: '#fdfbf7',
+              100: '#f8f4ec',
+              200: '#efe7d6',
+            },
+            glitter: {
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Subtle smooth animations & custom scrollbar */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s ease-out forwards;
+    }
+    .story-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .story-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    .story-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+    .story-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Top Navigation & Detective Header -->
+  <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-xl select-none" aria-hidden="true">
+          🦉
+        </div>
+        <div>
+          <h1 class="text-white font-bold text-base sm:text-lg leading-tight tracking-tight">
+            The Case of the Missing Owl Costume
+          </h1>
+          <p class="text-amber-400/90 text-xs sm:text-sm font-medium">
+            高中英文推理閱讀互動測驗 • Motif, Lessons &amp; Clues
+          </p>
+        </div>
+      </div>
+
+      <!-- Read Story Button -->
+      <button
+        id="openStoryBtn"
+        type="button"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 hover:border-amber-400/60 text-sm font-semibold transition-all shadow-sm active:scale-95"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span>閱讀原文 / Read Story</span>
+      </button>
+    </div>
+
+    <!-- Progress Bar Section -->
+    <div class="bg-slate-800/70 border-t border-slate-800">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4 text-xs sm:text-sm">
+        <div class="flex items-center gap-2 text-slate-300 font-medium">
+          <span id="progressLabel">Question 1 of 6</span>
+          <span class="text-slate-500">|</span>
+          <span id="scoreLabel" class="text-amber-400">首次答對：0 / 6</span>
+        </div>
+        <div class="flex-1 max-w-xs bg-slate-700 rounded-full h-2.5 overflow-hidden">
+          <div id="progressBar" class="bg-gradient-to-r from-amber-400 to-amber-500 h-full rounded-full transition-all duration-500" style="width: 16.6%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Quiz Container -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Active Question Card -->
+    <section id="quizCard" class="bg-parchment-50 rounded-2xl shadow-2xl border border-parchment-200 overflow-hidden animate-fade-up">
+      <!-- Question Header -->
+      <div class="bg-parchment-100/90 border-b border-parchment-200 px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span id="qNumberBadge" class="px-3 py-1 rounded-full bg-slate-900 text-amber-400 text-xs font-bold tracking-wide uppercase">
+            Q1
+          </span>
+          <span id="qCategoryBadge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300/70 text-xs font-semibold">
+            Motif: Visual Clues &amp; Symbolism
+          </span>
+        </div>
+        <span id="qTypeBadge" class="text-xs font-medium text-slate-500">
+          單選題 Single-Choice
+        </span>
+      </div>
+
+      <!-- Question Body -->
+      <div class="p-5 sm:p-8 space-y-6">
+        <!-- English Question -->
+        <div class="space-y-3">
+          <h2 id="qTextEn" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed"></h2>
+          <!-- Traditional Chinese Question Explanation (Shown BEFORE answering) -->
+          <div class="bg-amber-50/80 border-l-4 border-amber-500 rounded-r-xl p-3.5 sm:p-4">
+            <p class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-1">題目中文解說</p>
+            <p id="qTextZh" class="text-sm sm:text-base text-slate-700 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Interactive Answer Area (Dynamically populated) -->
+        <div id="answerArea" class="space-y-3"></div>
+
+        <!-- Action / Submit Button Area (For Short-Answer & Multi-Select) -->
+        <div id="submitArea" class="hidden pt-1 flex flex-wrap items-center gap-3"></div>
+
+        <!-- Gentle Hint / Feedback Banner (Shown on wrong answer) -->
+        <div id="hintBanner" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3 animate-fade-up">
+          <span class="text-lg leading-none mt-0.5" aria-hidden="true">🔍</span>
+          <div>
+            <p class="text-sm font-bold text-rose-800">再試一次！還沒找到正確線索</p>
+            <p id="hintText" class="text-sm text-rose-700 mt-0.5 leading-relaxed">
+              請點擊右上角「閱讀原文 / Read Story」回到文章中找找線索，答對後即可解鎖完整中英解析與下一題！
+            </p>
+          </div>
+        </div>
+
+        <!-- Bilingual Explanation & Magazine Reference Card (Revealed ONLY after correct answer) -->
+        <div id="explanationCard" class="hidden rounded-2xl bg-emerald-50/70 border-2 border-emerald-500/40 overflow-hidden animate-fade-up">
+          <div class="bg-emerald-600 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-bold text-sm sm:text-base">
+              <span>✅</span>
+              <span>答對了！中英解說對照 &amp; 雜誌出處</span>
+            </div>
+            <span id="expMagRef" class="px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold backdrop-blur-sm"></span>
+          </div>
+
+          <div class="p-5 space-y-4">
+            <!-- Exact Quote from Story -->
+            <div class="bg-white rounded-xl p-4 border border-emerald-200/80 shadow-sm">
+              <p class="text-xs font-bold text-amber-600 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <span>📖</span> 原文關鍵句（Text Evidence）
+              </p>
+              <p id="expQuote" class="text-sm text-slate-700 italic leading-relaxed"></p>
+            </div>
+
+            <!-- Sample Answer (Shown for Q3 & Q6) -->
+            <div id="expSampleBox" class="hidden bg-amber-50 rounded-xl p-4 border border-amber-200">
+              <p class="text-xs font-bold text-amber-800 uppercase tracking-wider mb-1.5">
+                ✍️ 英文參考範文（Sample Answer）
+              </p>
+              <p id="expSampleText" class="text-sm text-slate-800 leading-relaxed font-medium"></p>
+            </div>
+
+            <!-- Side-by-Side Bilingual Explanations -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white rounded-xl p-4 border border-slate-200/80">
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">English Explanation</p>
+                <p id="expEn" class="text-sm text-slate-700 leading-relaxed"></p>
+              </div>
+              <div class="bg-white rounded-xl p-4 border border-slate-200/80">
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">中文解說</p>
+                <p id="expZh" class="text-sm text-slate-700 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <!-- Next Question Button -->
+            <div class="pt-2 flex justify-end">
+              <button
+                id="nextBtn"
+                type="button"
+                class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-sm sm:text-base shadow-lg transition-all active:scale-95"
+              >
+                <span id="nextBtnText">下一題 Next Question</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Completion Summary Screen (Hidden until Q6 is solved) -->
+    <section id="summaryCard" class="hidden bg-parchment-50 rounded-2xl shadow-2xl border border-parchment-200 overflow-hidden animate-fade-up">
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 px-6 sm:px-10 py-8 text-center text-white relative overflow-hidden">
+        <div class="text-4xl sm:text-5xl mb-3">🏆🦉✨</div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-amber-400">
+          Case Closed! 破案完成！
+        </h2>
+        <p class="text-slate-300 mt-2 text-sm sm:text-base">
+          恭喜你完成《The Case of the Missing Owl Costume》全部 6 題推理閱讀挑戰！
+        </p>
+
+        <!-- Stats Pills -->
+        <div class="mt-6 flex flex-wrap justify-center gap-4">
+          <div class="bg-slate-800/90 border border-amber-500/30 rounded-2xl px-6 py-3 min-w-[140px]">
+            <p class="text-xs text-slate-400 uppercase tracking-wider">首次答對率</p>
+            <p id="finalAccuracy" class="text-2xl font-extrabold text-amber-400 mt-0.5">100%</p>
+          </div>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl px-6 py-3 min-w-[140px]">
+            <p class="text-xs text-slate-400 uppercase tracking-wider">完成題數</p>
+            <p class="text-2xl font-extrabold text-emerald-400 mt-0.5">6 / 6</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review of All 6 Magazine References -->
+      <div class="p-6 sm:p-8 space-y-6">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-4">
+            <span>📚</span> 全篇 6 題雜誌出處總複習（Magazine Reference Review）
+          </h3>
+          <div id="summaryReviewList" class="space-y-3"></div>
+        </div>
+
+        <div class="pt-4 border-t border-parchment-200 flex flex-wrap justify-center gap-4">
+          <button
+            id="restartBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-base shadow-md transition-all active:scale-95"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>重新測驗 (Restart Quiz)</span>
+          </button>
+          <button
+            id="summaryOpenStoryBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-base shadow-md transition-all active:scale-95"
+          >
+            <span>📖 再讀一次原文</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center py-5 text-xs text-slate-400">
+    The Case of the Missing Owl Costume • Interactive High School English Reading Comprehension
+  </footer>
+
+  <!-- Full Story Modal (Page 21 & Page 22 with Paragraph Numbers) -->
+  <div
+    id="storyModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="storyModalTitle"
+  >
+    <div class="bg-parchment-50 w-full max-w-3xl max-h-[88vh] rounded-2xl shadow-2xl border border-parchment-200 flex flex-col overflow-hidden animate-fade-up">
+      <!-- Modal Header -->
+      <div class="bg-slate-900 text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3">
+        <div>
+          <h2 id="storyModalTitle" class="text-base sm:text-lg font-bold text-amber-400">
+            📖 The Case of the Missing Owl Costume
+          </h2>
+          <p class="text-xs text-slate-300 mt-0.5">
+            原文對照（已標註雜誌頁數與段落編號，方便查證線索）
+          </p>
+        </div>
+        <button
+          id="closeStoryBtn"
+          type="button"
+          class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition"
+          aria-label="關閉原文視窗"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Page Tabs inside Modal -->
+      <div class="bg-parchment-100 border-b border-parchment-200 px-5 sm:px-6 py-2.5 flex items-center gap-2">
+        <button id="tabPage21" type="button" class="px-4 py-1.5 rounded-lg text-sm font-bold bg-slate-900 text-amber-400 transition">
+          Page 21 (¶1–12)
+        </button>
+        <button id="tabPage22" type="button" class="px-4 py-1.5 rounded-lg text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
+          Page 22 (¶1–14)
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Story Content -->
+      <div id="storyContent" class="p-5 sm:p-7 overflow-y-auto story-scroll space-y-3 text-sm sm:text-base text-slate-800 leading-relaxed">
+        <!-- Populated by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. COMPLETE ORIGINAL STORY DATA (Page 21 & Page 22 with exact paragraphs)
+    // =========================================================================
+    const storyPages = {
+      21: [
+        "Hoots was missing.",
+        "The school’s beloved owl-mascot costume had vanished from the storage closet under the stage in the gym two days before Spirit Week.",
+        "The cheer team was very upset.",
+        "The vice principal was panicking.",
+        "And Ivy Chen? She was taking notes. “No sign of a break-in,” she said, looking at the storage-closet door. “But look — tiny feathers on the ground. Not from real birds. From … Hoots.”",
+        "Dean looked. “A trail of feathers. Hmmm …”",
+        "Their first stop was the janitor’s logbook. Dean scanned the entries. “Only the Theater Club signed in last night for rehearsal, no names listed.”",
+        "“A tiny clue,” Ivy said.",
+        "They headed to the auditorium. A few drama students milled around, others painted sets, but something felt off. Behind the curtain, they found an empty can of gold glitter spray and a lone owl claw from the costume.",
+        "Dean frowned. “Now it’s a hostage situation.”",
+        "The next day, more clues trickled in. On the lockers were photos: a poorly drawn image of Hoots wearing sunglasses and the phrase “HOOTS FOR THE PEOPLE” above a QR code.",
+        "“No club has claimed responsibility,” Ivy said. “But there was a suspicious amount of gold glitter scattered on the library’s copy machine …”"
+      ],
+      22: [
+        "Dean picked up one of the photos and scanned the QR code. “It links to a parody campaign page … hoots4change.com.”",
+        "Ivy blinked. “They built him a website?”",
+        "Dean scrolled. “There’s even a proposal: ‘Equal time for the unspoken!’”",
+        "Ivy didn’t know for certain but thought they wouldn’t crack the case unless they asked the drama teacher about any missing supplies.",
+        "“Actually, we lost a ring light from the green room. And an old speaker.”",
+        "Dean’s eyes lit up. “We’ve got motive and materials. All we need is a stage.”",
+        "After school, they found it. They followed the sound of music to one of the unused rooms in the theater wing and stepped into the temporary studio.",
+        "There stood Mason Liu — Hoots head on, campaign speech half-written on a whiteboard and a phone livestreaming to dozens of cheering followers.",
+        "“I gave him a voice!” Mason shouted. “For too long, I danced in silence! But not anymore!”",
+        "Ivy crossed her arms. “This is … ambitious.”",
+        "Dean raised his phone. “He’s polling higher than the actual student council president.”",
+        "Mason’s participation in the pep rally was cancelled — but Spirit Week hit record attendance.",
+        "And Hoots?",
+        "He returned to the stage — with glitter in his feathers and a fanbase at his wings."
+      ]
+    };
+
+    // =========================================================================
+    // 2. QUIZ QUESTIONS DATA (All 6 Questions)
+    // =========================================================================
+    const questions = [
+      {
+        id: 1,
+        type: 'single',
+        typeLabel: '單選題 Single-Choice',
+        category: 'Motif: Visual Clues & Symbolism',
+        en: 'Throughout the story, "gold glitter" appears three times—behind the auditorium curtain, on the library’s copy machine, and finally in Hoots’s feathers. As a recurring motif, what dual role does the gold glitter play in the story?',
+        zh: '故事中「金色亮粉（gold glitter）」一共出現三次：禮堂布幕後、圖書館影印機上，以及最後 Hoots 的羽毛上。作為反覆出現的「母題（motif）」，金色亮粉在故事中扮演了哪雙重角色？',
+        options: [
+          { key: 'A', text: 'It proves that the Theater Club tried to frame the cheer team for stealing the costume.' },
+          { key: 'B', text: 'It acts both as a trail of evidence connecting the suspect’s actions and as a symbol of Hoots’s transformation into a star.' },
+          { key: 'C', text: 'It highlights the vice principal’s frustration over the messy storage closet.' },
+          { key: 'D', text: 'It suggests that Mason Liu intended to ruin the costume so Spirit Week would be cancelled.' }
+        ],
+        correct: 'B',
+        hint: '想想看：金色亮粉在破案過程中幫助 Ivy 和 Dean 串聯了哪些地點？到了故事最後一句，羽毛上的亮粉又象徵什麼？',
+        magRef: '雜誌第 21 頁第 9、12 段；第 22 頁第 14 段',
+        quote: '"Behind the curtain, they found an empty can of gold glitter spray..." / "...gold glitter scattered on the library\'s copy machine..." / "He returned to the stage — with glitter in his feathers and a fanbase at his wings."',
+        expEn: 'Gold glitter serves a dual purpose as a visual motif. During the investigation, it connects the crime scene (the auditorium) to the printing of the campaign posters (the library). By the ending, the glitter in Hoots\'s feathers symbolizes his dazzling transformation from a silent mascot into a beloved school star.',
+        expZh: '「金色亮粉」是本文最鮮明的視覺母題，兼具雙重功能：前半段它是串聯案發現場（禮堂）與印製海報（圖書館）的關鍵物證；結尾羽毛上的亮粉則轉化為象徵，代表 Hoots 從原本默默無聞的吉祥物，蛻變成擁有大批粉絲的耀眼焦點。'
+      },
+      {
+        id: 2,
+        type: 'single',
+        typeLabel: '單選題 Single-Choice',
+        category: 'Motif & Lesson: Voice vs. Silence',
+        en: 'Mason’s campaign slogan reads "Equal time for the unspoken!" and he later shouts, "I gave him a voice! For too long, I danced in silence!" Based on this recurring motif of "voice versus silence," what is the main lesson the author conveys?',
+        zh: 'Mason 的競選標語寫著「為無聲者爭取平等時間！」，後來又喊出「我給了他聲音！我默默跳舞太久了！」。根據這個「發聲 vs. 沉默」的母題，作者最想傳達什麼寓意？',
+        options: [
+          { key: 'A', text: 'School mascots should be legally allowed to run for student council president.' },
+          { key: 'B', text: 'Breaking school rules is the fastest and most acceptable way to gain popularity online.' },
+          { key: 'C', text: 'Even those who perform behind the scenes or feel overlooked deserve recognition and a chance to be heard.' },
+          { key: 'D', text: 'Staying quiet and following traditions is always better than trying something ambitious.' }
+        ],
+        correct: 'C',
+        hint: '吉祥物平常穿著布偶裝「默默跳舞（danced in silence）」，代表哪些在幕後付出的人？Mason 這麼做其實想表達什麼心聲？',
+        magRef: '雜誌第 22 頁第 3、9 段',
+        quote: '"There’s even a proposal: ‘Equal time for the unspoken!’" / "“I gave him a voice!” Mason shouted. “For too long, I danced in silence! But not anymore!”"',
+        expEn: 'The contrast between "silence/unspoken" and "voice" highlights the core theme of the story. Mascots usually perform silently inside heavy costumes, symbolizing people who work behind the scenes. Through Mason\'s dramatic stunt, the author reminds readers that overlooked contributors also deserve recognition and a voice.',
+        expZh: '「沉默（silence / unspoken）」與「發聲（voice）」的對比是貫穿故事動機的核心母題。吉祥物平常只能穿著布偶裝無聲地跳舞，象徵校園或社會中默默付出卻容易被忽略的人。作者藉此傳達：在幕後努力的人同樣值得被看見與被聽見。'
+      },
+      {
+        id: 3,
+        type: 'short-or-guided',
+        typeLabel: '素養簡答題（可切換引導單選）',
+        category: 'Lesson: Creativity, Rules & Consequences',
+        en: 'At the end of the story, Mason’s participation in the pep rally is cancelled, yet Spirit Week hits record attendance and Hoots returns with a huge fanbase. What lesson does this ending teach readers about creativity, rules, and consequences?',
+        zh: '故事結尾，Mason 被取消參加造勢大會（pep rally）的資格，但精神週（Spirit Week）卻創下參與人數新高，Hoots 也帶著大批粉絲回歸。這個結局教導我們關於「創意、規範與後果」的什麼啟示？（請輸入 1–3 句英文或中文回答，需同時包含「創意的正面影響」與「違反規定仍須承擔後果」兩個概念，也可點擊下方按鈕改用引導單選作答。）',
+        keywordsA: ['creativity', 'creative', 'bold', 'positive', 'attendance', 'community', 'bring people together', 'fanbase', 'inspire', 'energize', 'spirit', '創意', '正面', '凝聚', '紀錄', '熱情', '粉絲', '向心力'],
+        keywordsB: ['rule', 'rules', 'consequence', 'consequences', 'punish', 'cancelled', 'canceled', 'permission', 'responsibility', 'cost', 'discipline', 'accountability', '規則', '規定', '規範', '後果', '代價', '責任', '取消', '處罰'],
+        guidedOptions: [
+          { key: 'A', text: 'Creative stunts should never be punished as long as they become popular online.' },
+          { key: 'B', text: 'Bold creativity can energize a community, but breaking rules without permission still carries real consequences.' },
+          { key: 'C', text: 'Schools should cancel Spirit Week whenever a student breaks a minor rule.' },
+          { key: 'D', text: 'Rules are unimportant if a mascot gains a large fanbase.' }
+        ],
+        guidedCorrect: 'B',
+        hint: '你的回答還缺少其中一個面向喔！請確認是否「同時」提到了：① 創意帶來的正面影響（如凝聚校園、創下紀錄），以及 ② 違反規定／未經許可仍須承擔的後果或代價。',
+        magRef: '雜誌第 22 頁第 12、14 段',
+        quote: '"Mason’s participation in the pep rally was cancelled — but Spirit Week hit record attendance. ... He returned to the stage — with glitter in his feathers and a fanbase at his wings."',
+        sampleAnswer: 'The ending teaches that while bold creativity can energize a community and bring people together—as seen in Spirit Week’s record attendance—breaking rules still comes with consequences. Taking school property without permission still cost Mason his spot in the pep rally.',
+        expEn: 'The balanced ending shows both sides of Mason\'s actions: his creative campaign boosted school spirit to record levels, yet unauthorized use of school property still resulted in fair discipline. Creativity is valuable, but it does not exempt anyone from accountability.',
+        expZh: '結尾呈現了雙面結果：一方面肯定大膽創意能凝聚校園向心力（創下參與紀錄），另一方面也強調未經許可拿取公物仍必須承擔相應代價（被取消造勢大會資格）。創意值得鼓勵，但仍須遵守規範並為行為負責。'
+      },
+      {
+        id: 4,
+        type: 'single',
+        typeLabel: '單選題 Single-Choice',
+        category: 'Clues: The Turning Point',
+        en: 'After finding the campaign website hoots4change.com, why was talking to the drama teacher the decisive turning point in cracking the case?',
+        zh: '在發現競選網站 hoots4change.com 之後，為什麼「詢問戲劇老師」成為破解這起案件的決定性轉折點？',
+        options: [
+          { key: 'A', text: 'The drama teacher immediately confessed that Mason Liu had borrowed the costume for a play.' },
+          { key: 'B', text: 'Learning about the missing ring light and old speaker revealed that the culprit was setting up a livestreaming studio, pointing them to a "stage."' },
+          { key: 'C', text: 'The drama teacher gave them the Theater Club’s full attendance list from the janitor’s logbook.' },
+          { key: 'D', text: 'It proved that the gold glitter on the library’s copy machine belonged to the cheer team instead.' }
+        ],
+        correct: 'B',
+        hint: '請翻開原文第 22 頁第 5–6 段：戲劇老師說少了哪兩樣器材？Dean 聽完後說了哪句關鍵的話？',
+        magRef: '雜誌第 22 頁第 4 至 7 段',
+        quote: '"“Actually, we lost a ring light from the green room. And an old speaker.” / Dean’s eyes lit up. “We’ve got motive and materials. All we need is a stage.”"',
+        expEn: 'The website revealed the suspect\'s motive, but the drama teacher\'s report about a missing ring light and speaker supplied the crucial "materials." Putting these together, Ivy and Dean realized the culprit had built a temporary livestream studio and followed the sound of music straight to Mason.',
+        expZh: '網站揭露了嫌犯的「動機（motive）」，而戲劇老師提到遺失環形燈與舊喇叭，則補齊了關鍵的「器材（materials）」。兩人因此推斷嫌犯正在某處搭設直播「舞台（stage）」，最終順著音樂聲在戲劇區空教室成功破案。'
+      },
+      {
+        id: 5,
+        type: 'single',
+        typeLabel: '單選題 Single-Choice',
+        category: 'Character Traits: Ivy vs. Dean',
+        en: 'Based on their actions and dialogue throughout the investigation, how do Ivy Chen and Dean contrast with each other?',
+        zh: '根據兩人在調查過程中的行動與對話，Ivy Chen 和 Dean 的性格與辦案風格有什麼鮮明的對比？',
+        options: [
+          { key: 'A', text: 'Ivy relies on careful observation and methodical questioning, while Dean is more expressive, dramatic, and quick to connect big-picture ideas.' },
+          { key: 'B', text: 'Ivy panics easily like the vice principal, while Dean stays completely quiet and takes detailed notes.' },
+          { key: 'C', text: 'Ivy prefers using technology and scanning QR codes, while Dean refuses to look at physical evidence.' },
+          { key: 'D', text: 'Ivy wants to cancel Spirit Week to punish the culprit, while Dean secretly helps Mason run his campaign.' }
+        ],
+        correct: 'A',
+        hint: '比較看看兩人的行為：是誰在記筆記、觀察門鎖與主張問老師？又是誰開玩笑說「人質事件」、眼睛一亮總結出動機與器材？',
+        magRef: '雜誌第 21 頁第 5–6、10 段；第 22 頁第 4、6、10–11 段',
+        quote: '"And Ivy Chen? She was taking notes. “No sign of a break-in...”" / "Dean frowned. “Now it’s a hostage situation.”" / "Ivy crossed her arms. “This is … ambitious.” Dean raised his phone. “He’s polling higher than the actual student council president.”"',
+        expEn: 'Ivy and Dean form a classic detective duo with complementary traits. Ivy is calm, detail-oriented, and methodical (taking notes, checking the door, insisting on questioning the teacher). Dean is lively, humorous, and big-picture oriented (making dramatic jokes and synthesizing "motive and materials").',
+        expZh: '兩人是典型的互補型偵探搭檔：Ivy 冷靜、細心且按部就班（做筆記、檢查門鎖、主張向戲劇老師查證）；Dean 則反應生動、充滿幽默與戲劇張力，且擅長抓大方向（開玩笑說是「人質事件」、迅速歸納出動機與器材）。'
+      },
+      {
+        id: 6,
+        type: 'multi',
+        typeLabel: '複選題 Multi-Select（請選 2 項）',
+        category: 'Clues & Inference',
+        en: 'Before finding Mason Liu, Ivy and Dean ruled out an outside burglar and narrowed their search down to the Theater Club. Select the TWO specific clues from the text that directly helped them reach this conclusion.',
+        zh: '在找到 Mason Liu 之前，Ivy 和 Dean 排除了「校外竊賊」的可能，並將範圍縮小至「戲劇社」。請選出文中直接幫助他們做出這項推論的「兩個」關鍵線索（複選題，請選 2 項）。',
+        options: [
+          { key: 'A', text: 'There was no sign of a break-in at the storage closet door, suggesting an inside job.' },
+          { key: 'B', text: 'The janitor’s logbook showed only the Theater Club had signed in for rehearsal, and an owl claw plus gold glitter were found behind the auditorium curtain.' },
+          { key: 'C', text: 'The cheer team admitted they accidentally left the storage closet unlocked after practice.' },
+          { key: 'D', text: 'The vice principal saw Mason Liu carrying a whiteboard into the library.' }
+        ],
+        correct: ['A', 'B'],
+        hint: '請確認你勾選了剛好「兩個」符合原文第 21 頁第 5、7、9 段的真實線索喔！',
+        magRef: '雜誌第 21 頁第 5、7、9 段',
+        quote: '"“No sign of a break-in,” she said..." / "“Only the Theater Club signed in last night for rehearsal...”" / "Behind the curtain, they found an empty can of gold glitter spray and a lone owl claw from the costume."',
+        sampleAnswer: 'First, Ivy noticed there was no sign of a break-in at the storage closet, suggesting an inside job rather than an outside thief. Second, the janitor’s logbook showed only the Theater Club signed in the night before, and finding the owl claw and gold glitter behind the auditorium curtain directly linked the case to the Theater Club.',
+        expEn: 'Ruling out forced entry pointed to someone inside the school. Combining the janitor\'s logbook entry (only the Theater Club) with the physical evidence behind the auditorium curtain (gold glitter spray and an owl claw) narrowed the suspect pool straight to the Theater Club.',
+        expZh: '儲藏室沒有強行闖入痕跡，排除了外人行竊的可能（指向熟人／校內人士）；而工友簽到簿上只有戲劇社的排練紀錄，加上禮堂布幕後發現的亮粉罐與貓頭鷹爪子，則直接將線索鎖定在戲劇社。'
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    let currentIndex = 0;
+    let firstTryCorrectCount = 0;
+    let hasAttemptedCurrent = false;
+    let isCurrentSolved = false;
+    let q3GuidedMode = false;
+    let selectedMultiKeys = new Set();
+
+    // =========================================================================
+    // 4. DOM ELEMENTS
+    // =========================================================================
+    const quizCard = document.getElementById('quizCard');
+    const summaryCard = document.getElementById('summaryCard');
+    const progressLabel = document.getElementById('progressLabel');
+    const scoreLabel = document.getElementById('scoreLabel');
+    const progressBar = document.getElementById('progressBar');
+
+    const qNumberBadge = document.getElementById('qNumberBadge');
+    const qCategoryBadge = document.getElementById('qCategoryBadge');
+    const qTypeBadge = document.getElementById('qTypeBadge');
+    const qTextEn = document.getElementById('qTextEn');
+    const qTextZh = document.getElementById('qTextZh');
+    const answerArea = document.getElementById('answerArea');
+    const submitArea = document.getElementById('submitArea');
+    const hintBanner = document.getElementById('hintBanner');
+    const hintText = document.getElementById('hintText');
+
+    const explanationCard = document.getElementById('explanationCard');
+    const expMagRef = document.getElementById('expMagRef');
+    const expQuote = document.getElementById('expQuote');
+    const expSampleBox = document.getElementById('expSampleBox');
+    const expSampleText = document.getElementById('expSampleText');
+    const expEn = document.getElementById('expEn');
+    const expZh = document.getElementById('expZh');
+    const nextBtn = document.getElementById('nextBtn');
+    const nextBtnText = document.getElementById('nextBtnText');
+
+    // Modal elements
+    const storyModal = document.getElementById('storyModal');
+    const openStoryBtn = document.getElementById('openStoryBtn');
+    const summaryOpenStoryBtn = document.getElementById('summaryOpenStoryBtn');
+    const closeStoryBtn = document.getElementById('closeStoryBtn');
+    const tabPage21 = document.getElementById('tabPage21');
+    const tabPage22 = document.getElementById('tabPage22');
+    const storyContent = document.getElementById('storyContent');
+
+    // =========================================================================
+    // 5. STORY MODAL LOGIC
+    // =========================================================================
+    function renderStoryPage(pageNum) {
+      const paragraphs = storyPages[pageNum];
+      storyContent.innerHTML = paragraphs
+        .map((p, idx) => `
+          <p class="flex items-start gap-2.5">
+            <span class="shrink-0 mt-0.5 px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300/70 text-xs font-bold font-mono">
+              P${pageNum} ¶${idx + 1}
+            </span>
+            <span>${p}</span>
+          </p>
+        `)
+        .join('');
+
+      if (pageNum === 21) {
+        tabPage21.className = 'px-4 py-1.5 rounded-lg text-sm font-bold bg-slate-900 text-amber-400 transition';
+        tabPage22.className = 'px-4 py-1.5 rounded-lg text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition';
+      } else {
+        tabPage22.className = 'px-4 py-1.5 rounded-lg text-sm font-bold bg-slate-900 text-amber-400 transition';
+        tabPage21.className = 'px-4 py-1.5 rounded-lg text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition';
+      }
+      storyContent.scrollTop = 0;
+    }
+
+    function openStoryModal() {
+      renderStoryPage(currentIndex >= 3 ? 22 : 21);
+      storyModal.classList.remove('hidden');
+      storyModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeStoryModal() {
+      storyModal.classList.add('hidden');
+      storyModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    openStoryBtn.addEventListener('click', openStoryModal);
+    summaryOpenStoryBtn.addEventListener('click', openStoryModal);
+    closeStoryBtn.addEventListener('click', closeStoryModal);
+    storyModal.addEventListener('click', (e) => {
+      if (e.target === storyModal) closeStoryModal();
+    });
+    tabPage21.addEventListener('click', () => renderStoryPage(21));
+    tabPage22.addEventListener('click', () => renderStoryPage(22));
+
+    // =========================================================================
+    // 6. RENDER QUESTION
+    // =========================================================================
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      hasAttemptedCurrent = false;
+      isCurrentSolved = false;
+      q3GuidedMode = false;
+      selectedMultiKeys.clear();
+
+      // Update Header & Progress
+      progressLabel.textContent = `Question ${currentIndex + 1} of ${questions.length}`;
+      scoreLabel.textContent = `首次答對：${firstTryCorrectCount} / ${questions.length}`;
+      progressBar.style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+
+      qNumberBadge.textContent = `Q${q.id}`;
+      qCategoryBadge.textContent = q.category;
+      qTypeBadge.textContent = q.typeLabel;
+      qTextEn.textContent = q.en;
+      qTextZh.textContent = q.zh;
+
+      // Hide feedback & explanation
+      hintBanner.classList.add('hidden');
+      explanationCard.classList.add('hidden');
+      submitArea.classList.add('hidden');
+      submitArea.innerHTML = '';
+      answerArea.innerHTML = '';
+
+      if (q.type === 'single') {
+        renderSingleChoice(q.options, q.correct);
+      } else if (q.type === 'short-or-guided') {
+        renderShortOrGuided(q);
+      } else if (q.type === 'multi') {
+        renderMultiSelect(q);
+      }
+
+      // Update Next button label
+      nextBtnText.textContent =
+        currentIndex === questions.length - 1
+          ? '查看成績總結 View Summary'
+          : '下一題 Next Question';
+    }
+
+    // --- Single Choice Renderer ---
+    function renderSingleChoice(options, correctKey) {
+      answerArea.innerHTML = '';
+      options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.key = opt.key;
+        btn.className =
+          'w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-amber-400 hover:bg-amber-50/40 transition-all flex items-start gap-3.5 group active:scale-[0.99]';
+        btn.innerHTML = `
+          <span class="shrink-0 w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-amber-500 group-hover:text-white text-slate-700 font-bold text-sm flex items-center justify-center transition-colors">
+            ${opt.key}
+          </span>
+          <span class="text-sm sm:text-base text-slate-800 leading-relaxed pt-0.5">${opt.text}</span>
+        `;
+        btn.addEventListener('click', () => handleSingleChoiceClick(btn, opt.key, correctKey));
+        answerArea.appendChild(btn);
+      });
+    }
+
+    function handleSingleChoiceClick(btn, selectedKey, correctKey) {
+      if (isCurrentSolved) return;
+
+      if (selectedKey === correctKey) {
+        if (!hasAttemptedCurrent) firstTryCorrectCount++;
+        isCurrentSolved = true;
+
+        // Style correct button and lock others
+        Array.from(answerArea.children).forEach((child) => {
+          child.disabled = true;
+          if (child.dataset.key === correctKey) {
+            child.className =
+              'w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex items-start gap-3.5 shadow-sm';
+            child.querySelector('span').className =
+              'shrink-0 w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-sm flex items-center justify-center';
+          } else {
+            child.classList.add('opacity-55', 'cursor-not-allowed');
+          }
+        });
+
+        revealExplanation();
+      } else {
+        hasAttemptedCurrent = true;
+        btn.className =
+          'w-full text-left p-4 rounded-xl border-2 border-rose-300 bg-rose-50/70 flex items-start gap-3.5 opacity-75';
+        btn.querySelector('span').className =
+          'shrink-0 w-7 h-7 rounded-lg bg-rose-500 text-white font-bold text-sm flex items-center justify-center';
+        showHint(questions[currentIndex].hint);
+      }
+    }
+
+    // --- Q3 Short-Answer + Guided Choice Renderer ---
+    function renderShortOrGuided(q) {
+      answerArea.innerHTML = '';
+      submitArea.innerHTML = '';
+      submitArea.classList.remove('hidden');
+
+      if (!q3GuidedMode) {
+        const textarea = document.createElement('textarea');
+        textarea.id = 'shortAnswerInput';
+        textarea.rows = 4;
+        textarea.placeholder = '在此輸入你的想法（英文或中文皆可，請同時提到「創意的正面影響」與「違反規定的後果」）...';
+        textarea.className =
+          'w-full rounded-xl border-2 border-slate-200 bg-white p-4 text-sm sm:text-base text-slate-800 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition';
+        answerArea.appendChild(textarea);
+
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className =
+          'px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm shadow-sm transition active:scale-95';
+        checkBtn.textContent = '提交答案 Check Answer';
+        checkBtn.addEventListener('click', () => {
+          if (isCurrentSolved) return;
+          const val = textarea.value.trim().toLowerCase();
+          if (!val) {
+            showHint('請先輸入你的想法，或點擊右側按鈕「改用引導單選作答」喔！');
+            return;
+          }
+          const hasA = q.keywordsA.some((kw) => val.includes(kw));
+          const hasB = q.keywordsB.some((kw) => val.includes(kw));
+
+          if (hasA && hasB) {
+            if (!hasAttemptedCurrent) firstTryCorrectCount++;
+            isCurrentSolved = true;
+            textarea.disabled = true;
+            textarea.classList.add('border-emerald-500', 'bg-emerald-50/40');
+            submitArea.classList.add('hidden');
+            revealExplanation();
+          } else {
+            hasAttemptedCurrent = true;
+            showHint(q.hint);
+          }
+        });
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className =
+          'px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm border border-slate-300 transition';
+        toggleBtn.textContent = '🔄 改用引導單選作答';
+        toggleBtn.addEventListener('click', () => {
+          if (isCurrentSolved) return;
+          q3GuidedMode = true;
+          hintBanner.classList.add('hidden');
+          renderShortOrGuided(q);
+        });
+
+        submitArea.appendChild(checkBtn);
+        submitArea.appendChild(toggleBtn);
+      } else {
+        renderSingleChoice(q.guidedOptions, q.guidedCorrect);
+        const backToWriteBtn = document.createElement('button');
+        backToWriteBtn.type = 'button';
+        backToWriteBtn.className =
+          'px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm border border-slate-300 transition';
+        backToWriteBtn.textContent = '✍️ 切換回自由簡答輸入';
+        backToWriteBtn.addEventListener('click', () => {
+          if (isCurrentSolved) return;
+          q3GuidedMode = false;
+          hintBanner.classList.add('hidden');
+          renderShortOrGuided(q);
+        });
+        submitArea.appendChild(backToWriteBtn);
+      }
+    }
+
+    // --- Q6 Multi-Select Renderer ---
+    function renderMultiSelect(q) {
+      answerArea.innerHTML = '';
+      submitArea.innerHTML = '';
+      submitArea.classList.remove('hidden');
+
+      q.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.key = opt.key;
+        btn.className =
+          'w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-amber-400 transition-all flex items-start gap-3.5';
+        btn.innerHTML = `
+          <span class="check-box shrink-0 w-6 h-6 mt-0.5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center text-xs font-bold text-transparent transition-colors">
+            ✓
+          </span>
+          <span class="text-sm sm:text-base text-slate-800 leading-relaxed">
+            <strong class="text-slate-900 mr-1">${opt.key}.</strong> ${opt.text}
+          </span>
+        `;
+        btn.addEventListener('click', () => {
+          if (isCurrentSolved) return;
+          const box = btn.querySelector('.check-box');
+          if (selectedMultiKeys.has(opt.key)) {
+            selectedMultiKeys.delete(opt.key);
+            btn.classList.remove('border-amber-500', 'bg-amber-50/50');
+            btn.classList.add('border-slate-200', 'bg-white');
+            box.className =
+              'check-box shrink-0 w-6 h-6 mt-0.5 rounded-md border-2 border-slate-300 bg-white flex items-center justify-center text-xs font-bold text-transparent transition-colors';
+          } else {
+            selectedMultiKeys.add(opt.key);
+            btn.classList.remove('border-slate-200', 'bg-white');
+            btn.classList.add('border-amber-500', 'bg-amber-50/50');
+            box.className =
+              'check-box shrink-0 w-6 h-6 mt-0.5 rounded-md border-2 border-amber-500 bg-amber-500 flex items-center justify-center text-xs font-bold text-white transition-colors';
+          }
+        });
+        answerArea.appendChild(btn);
+      });
+
+      const checkBtn = document.createElement('button');
+      checkBtn.type = 'button';
+      checkBtn.className =
+        'px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-sm shadow-sm transition active:scale-95';
+      checkBtn.textContent = '確認複選答案 Check 2 Clues';
+      checkBtn.addEventListener('click', () => {
+        if (isCurrentSolved) return;
+        const chosen = Array.from(selectedMultiKeys).sort();
+        const expected = [...q.correct].sort();
+        const isExactMatch =
+          chosen.length === expected.length &&
+          chosen.every((val, idx) => val === expected[idx]);
+
+        if (isExactMatch) {
+          if (!hasAttemptedCurrent) firstTryCorrectCount++;
+          isCurrentSolved = true;
+          submitArea.classList.add('hidden');
+
+          Array.from(answerArea.children).forEach((child) => {
+            child.disabled = true;
+            if (expected.includes(child.dataset.key)) {
+              child.className =
+                'w-full text-left p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex items-start gap-3.5 shadow-sm';
+              child.querySelector('.check-box').className =
+                'check-box shrink-0 w-6 h-6 mt-0.5 rounded-md border-2 border-emerald-600 bg-emerald-600 flex items-center justify-center text-xs font-bold text-white';
+            } else {
+              child.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+          });
+          revealExplanation();
+        } else {
+          hasAttemptedCurrent = true;
+          showHint(q.hint);
+        }
+      });
+
+      submitArea.appendChild(checkBtn);
+    }
+
+    // =========================================================================
+    // 7. FEEDBACK & EXPLANATION REVEAL
+    // =========================================================================
+    function showHint(message) {
+      hintText.textContent = message;
+      hintBanner.classList.remove('hidden');
+    }
+
+    function revealExplanation() {
+      const q = questions[currentIndex];
+      hintBanner.classList.add('hidden');
+      scoreLabel.textContent = `首次答對：${firstTryCorrectCount} / ${questions.length}`;
+
+      expMagRef.textContent = q.magRef;
+      expQuote.textContent = q.quote;
+      expEn.textContent = q.expEn;
+      expZh.textContent = q.expZh;
+
+      if (q.sampleAnswer) {
+        expSampleText.textContent = q.sampleAnswer;
+        expSampleBox.classList.remove('hidden');
+      } else {
+        expSampleBox.classList.add('hidden');
+      }
+
+      explanationCard.classList.remove('hidden');
+      explanationCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // =========================================================================
+    // 8. NAVIGATION & SUMMARY SCREEN
+    // =========================================================================
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showSummary();
+      }
+    });
+
+    function showSummary() {
+      quizCard.classList.add('hidden');
+      summaryCard.classList.remove('hidden');
+      const accuracy = Math.round((firstTryCorrectCount / questions.length) * 100);
+      document.getElementById('finalAccuracy').textContent = `${accuracy}% (${firstTryCorrectCount}/6)`;
+
+      const list = document.getElementById('summaryReviewList');
+      list.innerHTML = questions
+        .map(
+          (q) => `
+          <div class="bg-white rounded-xl p-4 border border-parchment-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-900 text-amber-400 text-xs font-bold">Q${q.id}</span>
+                <span class="text-sm font-bold text-slate-800">${q.category}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">${q.expZh}</p>
+            </div>
+            <span class="shrink-0 self-start sm:self-center px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300/70 text-xs font-bold">
+              ${q.magRef}
+            </span>
+          </div>
+        `
+        )
+        .join('');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      currentIndex = 0;
+      firstTryCorrectCount = 0;
+      summaryCard.classList.add('hidden');
+      quizCard.classList.remove('hidden');
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderQuestion();
+    });
+  </script>
+</body>
+</html>
